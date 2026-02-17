@@ -1,0 +1,1772 @@
+{
+	"info": {
+		"_postman_id": "lms-microservices-2026",
+		"name": "Learning Management System - Microservices",
+		"description": "Complete API collection for the Learning Management System with 5 microservices",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{jwt_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "user_service_port",
+			"value": "8081",
+			"type": "string"
+		},
+		{
+			"key": "payment_service_port",
+			"value": "8082",
+			"type": "string"
+		},
+		{
+			"key": "content_service_port",
+			"value": "8083",
+			"type": "string"
+		},
+		{
+			"key": "access_service_port",
+			"value": "8084",
+			"type": "string"
+		},
+		{
+			"key": "reporting_service_port",
+			"value": "8085",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "course_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "order_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. User Service (8081)",
+			"item": [
+				{
+					"name": "Authentication",
+					"item": [
+						{
+							"name": "Register Content Creator",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.environment.set(\"user_id\", jsonData.id);",
+											"    pm.test(\"User created successfully\", function () {",
+											"        pm.expect(jsonData.username).to.exist;",
+											"    });",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"john_creator\",\n  \"email\": \"john.creator@example.com\",\n  \"password\": \"Creator@123\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Creator\",\n  \"roles\": [\"ROLE_CONTENT_CREATOR\"]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"register"
+									]
+								},
+								"description": "Register a new user as Content Creator"
+							},
+							"response": []
+						},
+						{
+							"name": "Register Regular User",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"jane_user\",\n  \"email\": \"jane.user@example.com\",\n  \"password\": \"User@123\",\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Smith\",\n  \"roles\": [\"ROLE_USER\"]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"register"
+									]
+								},
+								"description": "Register a new regular user"
+							},
+							"response": []
+						},
+						{
+							"name": "Register Admin",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"admin\",\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123\",\n  \"firstName\": \"System\",\n  \"lastName\": \"Administrator\",\n  \"roles\": [\"ROLE_ADMIN\"]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"register"
+									]
+								},
+								"description": "Register an admin user"
+							},
+							"response": []
+						},
+						{
+							"name": "Login",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.environment.set(\"jwt_token\", jsonData.token);",
+											"    pm.environment.set(\"user_id\", jsonData.id);",
+											"    pm.collectionVariables.set(\"jwt_token\", jsonData.token);",
+											"    pm.collectionVariables.set(\"user_id\", jsonData.id);",
+											"    pm.test(\"Login successful\", function () {",
+											"        pm.expect(jsonData.token).to.exist;",
+											"    });",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"john_creator\",\n  \"password\": \"Creator@123\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								},
+								"description": "Login and get JWT token"
+							},
+							"response": []
+						},
+						{
+							"name": "Get User by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/user/{{user_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"user",
+										"{{user_id}}"
+									]
+								},
+								"description": "Get user details by ID"
+							},
+							"response": []
+						}
+					],
+					"description": "User registration and authentication endpoints"
+				},
+				{
+					"name": "Admin Operations",
+					"item": [
+						{
+							"name": "Get All Users",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/admin/users",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"admin",
+										"users"
+									]
+								},
+								"description": "Get all users (Admin only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Block User",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/admin/users/2/block",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"2",
+										"block"
+									]
+								},
+								"description": "Block a user (Admin only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Unblock User",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/admin/users/2/unblock",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"2",
+										"unblock"
+									]
+								},
+								"description": "Unblock a user (Admin only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Add Role to User",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/admin/users/2/roles?roleName=ROLE_LEARNER",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"2",
+										"roles"
+									],
+									"query": [
+										{
+											"key": "roleName",
+											"value": "ROLE_LEARNER"
+										}
+									]
+								},
+								"description": "Add a role to user (Admin only)"
+							},
+							"response": []
+						}
+					],
+					"description": "Admin-only user management operations"
+				},
+				{
+					"name": "User Operations",
+					"item": [
+						{
+							"name": "Promote User to Learner",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/users/{{user_id}}/promote-to-learner",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"users",
+										"{{user_id}}",
+										"promote-to-learner"
+									]
+								},
+								"description": "Promote user to learner role (called after first purchase)"
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "User Service - Authentication and User Management (Port 8081)"
+		},
+		{
+			"name": "2. Payment Service (8082) - CRITICAL",
+			"item": [
+				{
+					"name": "Initiate Payment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"order_id\", jsonData.orderId);",
+									"    pm.collectionVariables.set(\"order_id\", jsonData.orderId);",
+									"    pm.test(\"Payment initiated\", function () {",
+									"        pm.expect(jsonData.orderId).to.exist;",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": {{user_id}},\n  \"courseId\": 1,\n  \"amount\": 49.99,\n  \"discountCode\": \"WELCOME10\",\n  \"paymentMethod\": \"CREDIT_CARD\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}:{{payment_service_port}}/api/payments/initiate",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{payment_service_port}}",
+							"path": [
+								"api",
+								"payments",
+								"initiate"
+							]
+						},
+						"description": "Initiate a payment for a course"
+					},
+					"response": []
+				},
+				{
+					"name": "Process Payment",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{payment_service_port}}/api/payments/process/{{order_id}}?transactionId=TXN-{{$timestamp}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{payment_service_port}}",
+							"path": [
+								"api",
+								"payments",
+								"process",
+								"{{order_id}}"
+							],
+							"query": [
+								{
+									"key": "transactionId",
+									"value": "TXN-{{$timestamp}}"
+								}
+							]
+						},
+						"description": "Process the payment (complete the transaction)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Payment by Order ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{payment_service_port}}/api/payments/order/{{order_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{payment_service_port}}",
+							"path": [
+								"api",
+								"payments",
+								"order",
+								"{{order_id}}"
+							]
+						},
+						"description": "Get payment details by order ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Payment History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{payment_service_port}}/api/payments/user/{{user_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{payment_service_port}}",
+							"path": [
+								"api",
+								"payments",
+								"user",
+								"{{user_id}}"
+							]
+						},
+						"description": "Get all payments for a user"
+					},
+					"response": []
+				},
+				{
+					"name": "Payment Service Health Check",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{payment_service_port}}/api/payments/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{payment_service_port}}",
+							"path": [
+								"api",
+								"payments",
+								"health"
+							]
+						},
+						"description": "Check if payment service is running"
+					},
+					"response": []
+				}
+			],
+			"description": "Payment Service - Critical payment processing with circuit breaker (Port 8082)"
+		},
+		{
+			"name": "3. Content Service (8083)",
+			"item": [
+				{
+					"name": "Courses",
+					"item": [
+						{
+							"name": "Create Course",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.environment.set(\"course_id\", jsonData.id);",
+											"    pm.collectionVariables.set(\"course_id\", jsonData.id);",
+											"    pm.test(\"Course created\", function () {",
+											"        pm.expect(jsonData.id).to.exist;",
+											"    });",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Introduction to Microservices\",\n  \"description\": \"Learn microservices architecture from scratch\",\n  \"creatorId\": {{user_id}},\n  \"creatorName\": \"John Creator\",\n  \"level\": \"BEGINNER\",\n  \"category\": \"Software Development\",\n  \"thumbnailUrl\": \"https://example.com/thumb.jpg\",\n  \"price\": 49.99\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses"
+									]
+								},
+								"description": "Create a new course"
+							},
+							"response": []
+						},
+						{
+							"name": "Update Course",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Introduction to Microservices - Updated\",\n  \"description\": \"Learn microservices architecture from scratch - Updated content\",\n  \"creatorId\": {{user_id}},\n  \"creatorName\": \"John Creator\",\n  \"level\": \"INTERMEDIATE\",\n  \"category\": \"Software Development\",\n  \"price\": 59.99\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/{{course_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{course_id}}"
+									]
+								},
+								"description": "Update an existing course"
+							},
+							"response": []
+						},
+						{
+							"name": "Publish Course",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/{{course_id}}/publish",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{course_id}}",
+										"publish"
+									]
+								},
+								"description": "Publish a course to make it available"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Course by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/{{course_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{course_id}}"
+									]
+								},
+								"description": "Get course details by ID"
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Published Courses",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses"
+									]
+								},
+								"description": "Get all published courses (no auth required)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Creator's Courses",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/creator/{{user_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"creator",
+										"{{user_id}}"
+									]
+								},
+								"description": "Get all courses by a specific creator"
+							},
+							"response": []
+						}
+					],
+					"description": "Course management endpoints"
+				},
+				{
+					"name": "Modules",
+					"item": [
+						{
+							"name": "Add Module to Course",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Getting Started with Microservices\",\n  \"description\": \"Introduction to microservices concepts\",\n  \"courseId\": {{course_id}},\n  \"orderIndex\": 1\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/modules",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"modules"
+									]
+								},
+								"description": "Add a module to a course"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Course Modules",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/{{course_id}}/modules",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{course_id}}",
+										"modules"
+									]
+								},
+								"description": "Get all modules for a course"
+							},
+							"response": []
+						}
+					],
+					"description": "Module management within courses"
+				},
+				{
+					"name": "Lessons",
+					"item": [
+						{
+							"name": "Add Video Lesson",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"What are Microservices?\",\n  \"content\": \"In this lesson, we'll explore the fundamentals of microservices architecture\",\n  \"moduleId\": 1,\n  \"contentType\": \"VIDEO\",\n  \"videoUrl\": \"https://example.com/videos/lesson1.mp4\",\n  \"durationMinutes\": 15,\n  \"orderIndex\": 1\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/lessons",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"lessons"
+									]
+								},
+								"description": "Add a video lesson to a module"
+							},
+							"response": []
+						},
+						{
+							"name": "Add Article Lesson",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Microservices Best Practices\",\n  \"content\": \"Key principles and patterns for building microservices\",\n  \"moduleId\": 1,\n  \"contentType\": \"ARTICLE\",\n  \"articleUrl\": \"https://example.com/articles/best-practices.html\",\n  \"durationMinutes\": 10,\n  \"orderIndex\": 2\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/lessons",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"lessons"
+									]
+								},
+								"description": "Add an article lesson to a module"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Module Lessons",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/modules/1/lessons",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"modules",
+										"1",
+										"lessons"
+									]
+								},
+								"description": "Get all lessons for a module"
+							},
+							"response": []
+						}
+					],
+					"description": "Lesson management within modules"
+				},
+				{
+					"name": "Packages",
+					"item": [
+						{
+							"name": "Create Package",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Complete Developer Bundle\",\n  \"description\": \"All development courses in one package\",\n  \"courseIds\": [1, 2, 3],\n  \"price\": 149.99,\n  \"discountPercentage\": 20,\n  \"createdBy\": {{user_id}}\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/packages",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"packages"
+									]
+								},
+								"description": "Create a course package"
+							},
+							"response": []
+						},
+						{
+							"name": "Update Package Price",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/packages/1/price?price=129.99",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"packages",
+										"1",
+										"price"
+									],
+									"query": [
+										{
+											"key": "price",
+											"value": "129.99"
+										}
+									]
+								},
+								"description": "Update package price (Admin)"
+							},
+							"response": []
+						},
+						{
+							"name": "Apply Package Discount",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/packages/1/discount?discountPercentage=30",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"packages",
+										"1",
+										"discount"
+									],
+									"query": [
+										{
+											"key": "discountPercentage",
+											"value": "30"
+										}
+									]
+								},
+								"description": "Apply discount to package (Admin)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Packages",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/packages",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"packages"
+									]
+								},
+								"description": "Get all active packages"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Package by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/packages/1",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"packages",
+										"1"
+									]
+								},
+								"description": "Get package details"
+							},
+							"response": []
+						}
+					],
+					"description": "Package management (bundle of courses)"
+				}
+			],
+			"description": "Content Service - Course, Module, Lesson, and Package management (Port 8083)"
+		},
+		{
+			"name": "4. Course Access Service (8084)",
+			"item": [
+				{
+					"name": "Enroll User in Course",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": {{user_id}},\n  \"courseId\": {{course_id}}\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}:{{access_service_port}}/api/access/enroll",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{access_service_port}}",
+							"path": [
+								"api",
+								"access",
+								"enroll"
+							]
+						},
+						"description": "Enroll a user in a course (after purchase)"
+					},
+					"response": []
+				},
+				{
+					"name": "Check User Access",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{access_service_port}}/api/access/check/{{user_id}}/{{course_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{access_service_port}}",
+							"path": [
+								"api",
+								"access",
+								"check",
+								"{{user_id}}",
+								"{{course_id}}"
+							]
+						},
+						"description": "Check if user has access to a course"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Enrollments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{access_service_port}}/api/access/enrollments/{{user_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{access_service_port}}",
+							"path": [
+								"api",
+								"access",
+								"enrollments",
+								"{{user_id}}"
+							]
+						},
+						"description": "Get all enrollments for a user"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Lesson Progress",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": {{user_id}},\n  \"courseId\": {{course_id}},\n  \"lessonId\": 1,\n  \"videoProgressSeconds\": 450,\n  \"completed\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}:{{access_service_port}}/api/access/progress",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{access_service_port}}",
+							"path": [
+								"api",
+								"access",
+								"progress"
+							]
+						},
+						"description": "Update lesson progress (video watching progress)"
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Lesson as Completed",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": {{user_id}},\n  \"courseId\": {{course_id}},\n  \"lessonId\": 1,\n  \"completed\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}:{{access_service_port}}/api/access/progress",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{access_service_port}}",
+							"path": [
+								"api",
+								"access",
+								"progress"
+							]
+						},
+						"description": "Mark a lesson as completed"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Course Progress",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{access_service_port}}/api/access/progress/{{user_id}}/{{course_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{access_service_port}}",
+							"path": [
+								"api",
+								"access",
+								"progress",
+								"{{user_id}}",
+								"{{course_id}}"
+							]
+						},
+						"description": "Get all lesson progress for a course"
+					},
+					"response": []
+				}
+			],
+			"description": "Course Access Service - Enrollment and Progress Tracking (Port 8084)"
+		},
+		{
+			"name": "5. Reporting Service (8085)",
+			"item": [
+				{
+					"name": "Get Admin Dashboard",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{reporting_service_port}}/api/reports/admin/dashboard",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{reporting_service_port}}",
+							"path": [
+								"api",
+								"reports",
+								"admin",
+								"dashboard"
+							]
+						},
+						"description": "Get comprehensive admin dashboard (Admin only)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{reporting_service_port}}/api/reports/users",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{reporting_service_port}}",
+							"path": [
+								"api",
+								"reports",
+								"users"
+							]
+						},
+						"description": "Get user statistics (Admin only)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Revenue Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{reporting_service_port}}/api/reports/revenue",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{reporting_service_port}}",
+							"path": [
+								"api",
+								"reports",
+								"revenue"
+							]
+						},
+						"description": "Get revenue statistics (Admin only)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Course Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{reporting_service_port}}/api/reports/courses",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{reporting_service_port}}",
+							"path": [
+								"api",
+								"reports",
+								"courses"
+							]
+						},
+						"description": "Get course statistics (Admin only)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Content Creator Report",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{reporting_service_port}}/api/reports/content-creator/{{user_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{reporting_service_port}}",
+							"path": [
+								"api",
+								"reports",
+								"content-creator",
+								"{{user_id}}"
+							]
+						},
+						"description": "Get performance report for a content creator"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Learner Report",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}:{{reporting_service_port}}/api/reports/learner/{{user_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"port": "{{reporting_service_port}}",
+							"path": [
+								"api",
+								"reports",
+								"learner",
+								"{{user_id}}"
+							]
+						},
+						"description": "Get learning progress report for a learner"
+					},
+					"response": []
+				}
+			],
+			"description": "Reporting Service - Analytics and Reports (Port 8085)"
+		},
+		{
+			"name": "Complete Workflows",
+			"item": [
+				{
+					"name": "1. Content Creator Workflow",
+					"item": [
+						{
+							"name": "1.1 Register as Content Creator",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"creator_test\",\n  \"email\": \"creator@test.com\",\n  \"password\": \"Test@123\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Creator\",\n  \"roles\": [\"ROLE_CONTENT_CREATOR\"]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "1.2 Login",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set(\"jwt_token\", jsonData.token);",
+											"    pm.collectionVariables.set(\"user_id\", jsonData.id);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"creator_test\",\n  \"password\": \"Test@123\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "1.3 Create Course",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set(\"course_id\", jsonData.id);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Complete Microservices Course\",\n  \"description\": \"Master microservices architecture\",\n  \"creatorId\": {{user_id}},\n  \"creatorName\": \"Test Creator\",\n  \"level\": \"BEGINNER\",\n  \"category\": \"Software Development\",\n  \"price\": 99.99\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "1.4 Add Module",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Introduction\",\n  \"description\": \"Getting started with microservices\",\n  \"courseId\": {{course_id}},\n  \"orderIndex\": 1\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/modules",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"modules"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "1.5 Add Lesson",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Welcome to the Course\",\n  \"content\": \"Introduction video\",\n  \"moduleId\": 1,\n  \"contentType\": \"VIDEO\",\n  \"videoUrl\": \"https://example.com/video1.mp4\",\n  \"durationMinutes\": 10,\n  \"orderIndex\": 1\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/lessons",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"lessons"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "1.6 Publish Course",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses/{{course_id}}/publish",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses",
+										"{{course_id}}",
+										"publish"
+									]
+								}
+							},
+							"response": []
+						}
+					],
+					"description": "Complete workflow for content creator to create and publish a course"
+				},
+				{
+					"name": "2. User Purchase Workflow",
+					"item": [
+						{
+							"name": "2.1 Browse Courses (No Auth)",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{content_service_port}}/api/courses",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{content_service_port}}",
+									"path": [
+										"api",
+										"courses"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2.2 Register as User",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"learner_test\",\n  \"email\": \"learner@test.com\",\n  \"password\": \"Test@123\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Learner\",\n  \"roles\": [\"ROLE_USER\"]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2.3 Login",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set(\"jwt_token\", jsonData.token);",
+											"    pm.collectionVariables.set(\"user_id\", jsonData.id);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"learner_test\",\n  \"password\": \"Test@123\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{user_service_port}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{user_service_port}}",
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2.4 Initiate Payment",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set(\"order_id\", jsonData.orderId);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": {{user_id}},\n  \"courseId\": {{course_id}},\n  \"amount\": 99.99,\n  \"paymentMethod\": \"CREDIT_CARD\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{payment_service_port}}/api/payments/initiate",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{payment_service_port}}",
+									"path": [
+										"api",
+										"payments",
+										"initiate"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2.5 Process Payment",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{payment_service_port}}/api/payments/process/{{order_id}}?transactionId=TXN-{{$timestamp}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{payment_service_port}}",
+									"path": [
+										"api",
+										"payments",
+										"process",
+										"{{order_id}}"
+									],
+									"query": [
+										{
+											"key": "transactionId",
+											"value": "TXN-{{$timestamp}}"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2.6 Enroll in Course",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": {{user_id}},\n  \"courseId\": {{course_id}}\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{access_service_port}}/api/access/enroll",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{access_service_port}}",
+									"path": [
+										"api",
+										"access",
+										"enroll"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2.7 Check Access",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}:{{access_service_port}}/api/access/check/{{user_id}}/{{course_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{access_service_port}}",
+									"path": [
+										"api",
+										"access",
+										"check",
+										"{{user_id}}",
+										"{{course_id}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2.8 Update Progress",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": {{user_id}},\n  \"courseId\": {{course_id}},\n  \"lessonId\": 1,\n  \"videoProgressSeconds\": 600,\n  \"completed\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}:{{access_service_port}}/api/access/progress",
+									"host": [
+										"{{base_url}}"
+									],
+									"port": "{{access_service_port}}",
+									"path": [
+										"api",
+										"access",
+										"progress"
+									]
+								}
+							},
+							"response": []
+						}
+					],
+					"description": "Complete workflow for user to purchase and access a course"
+				}
+			],
+			"description": "Complete end-to-end workflows for testing"
+		}
+	]
+}
